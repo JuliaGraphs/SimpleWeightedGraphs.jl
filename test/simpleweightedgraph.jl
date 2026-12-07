@@ -200,6 +200,30 @@ using SparseArrays
         @test rem_vertex!(g, 2)
         @test nv(g) == 3 && ne(g) == 6
     end
+
+    gdw = SimpleWeightedDiGraph([1, 1, 2, 3], [2, 3, 3, 1], [0.5, 2.0, 3.0, 4.5])
+    for g in testdigraphs(gdw)
+        T = eltype(g)
+        U = weighttype(g)
+        g0 = copy(g)
+        gr = @inferred(reverse(g))
+        @test gr isa SimpleWeightedDiGraph{T,U}
+        @test is_directed(gr)
+        @test nv(gr) == nv(g) && ne(gr) == ne(g)
+        @test has_edge(gr, 2, 1) && !has_edge(gr, 1, 2)
+        for e in edges(g)
+            @test get_weight(gr, dst(e), src(e)) == weight(e)
+        end
+        @test weights(gr) == transpose(weights(g))
+        @test reverse(gr) == g
+        @test add_edge!(gr, 1, 2, 7.0) && g == g0  # no storage shared with g
+
+        gc = copy(g)
+        @test @inferred(reverse!(gc)) === gc
+        @test gc == reverse(g)
+        @test reverse!(gc) == g
+    end
+
     g = SimpleWeightedGraph(complete_graph(3), 3)
     @test sum(weights(g)) == 2 * ne(g) * 3
     @test @inferred(get_weight(g, 1, 2)) == 3

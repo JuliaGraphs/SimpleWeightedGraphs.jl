@@ -217,6 +217,25 @@ end
 
 Base.copy(g::SimpleWeightedDiGraph) = SimpleWeightedDiGraph(copy(g.weights'))
 
+"""
+    reverse(g::SimpleWeightedDiGraph)
+
+Return a new directed graph where every edge of `g` is reversed and keeps its weight.
+"""
+function Base.reverse(g::SimpleWeightedDiGraph)
+    return SimpleWeightedDiGraph(permutedims(g.weights); permute=false)
+end
+
+"""
+    reverse!(g::SimpleWeightedDiGraph)
+
+Reverse every edge of `g` in place, keeping its weight, and return `g`.
+"""
+function Base.reverse!(g::SimpleWeightedDiGraph)
+    g.weights = permutedims(g.weights)
+    return g
+end
+
 Base.:(==)(g::SimpleWeightedDiGraph, h::SimpleWeightedDiGraph) = g.weights == h.weights
 
 Graphs.is_directed(::Type{<:SimpleWeightedDiGraph}) = true
