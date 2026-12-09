@@ -86,6 +86,16 @@
         @test weights(g[2:3])[1, 2] == 2
     end
 
+    g6 = SimpleWeightedGraph(4)
+    add_edge!(g6, 1, 2, 2)
+    add_edge!(g6, 2, 3, 2)
+    add_edge!(g6, 1, 3, 1)
+    add_edge!(g6, 3, 4, 5)
+    for g in testgraphs(g6)
+        @test @inferred(pagerank(g)) ≈ [0.169, 0.214, 0.379, 0.239] atol = 0.001  # checked with networkx
+        @test pagerank(g) ≈ pagerank(SimpleWeightedDiGraph(g))
+    end
+
     let
         A = [0 1 1; 1 0 0; 0 1 0]
         g = SimpleDiGraph(A)
