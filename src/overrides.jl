@@ -52,8 +52,10 @@ end
     Graphs.pagerank(g, α=0.85, n=100, ϵ=1.0e-6)
 
 Apply the page rank algorithm on a weighted graph.
+
+An undirected graph is treated as a directed graph with an edge in each direction.
 """
-function Graphs.pagerank(g::SimpleWeightedDiGraph, α=0.85, n::Integer=100, ϵ=1.0e-6)
+function Graphs.pagerank(g::AbstractSimpleWeightedGraph, α=0.85, n::Integer=100, ϵ=1.0e-6)
     A = weights(g)
     S = 1 ./ vec(sum(A; dims=2))  # inverse of outdegree
     S[findall(S .== Inf)] .= 0.0
