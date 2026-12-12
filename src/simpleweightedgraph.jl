@@ -144,7 +144,9 @@ function SimpleWeightedGraph(
     i::AbstractVector{T}, j::AbstractVector{T}, v::AbstractVector{U}; combine=+
 ) where {T<:Integer,U<:Real}
     m = max(maximum(i), maximum(j))
-    s = sparse(vcat(i, j), vcat(j, i), vcat(v, v), m, m, combine)
+    # mirror only the off-diagonal entries, so that a self-loop is stored once
+    off = i .!= j
+    s = sparse(vcat(i, j[off]), vcat(j, i[off]), vcat(v, v[off]), m, m, combine)
     return SimpleWeightedGraph{T,U}(s)
 end
 
