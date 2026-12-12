@@ -261,6 +261,20 @@ using SparseArrays
     s = SimpleWeightedGraph([1, 2, 1], [2, 1, 2], [1, 1, 1]; combine=+)
     @test s.weights[2, 1] == s.weights[1, 2] == 3
 
+    # a self-loop gets its weight once, as with add_edge!
+    s = SimpleWeightedGraph([1, 1], [1, 2], [1.0, 3.0])
+    g = SimpleWeightedGraph(2)
+    add_edge!(g, 1, 1, 1.0)
+    add_edge!(g, 1, 2, 3.0)
+    @test s == g
+    @test s.weights[1, 1] == 1.0
+    @test ne(s) == 2
+    @test collect(edges(s)) ==
+        [SimpleWeightedEdge(1, 1, 1.0), SimpleWeightedEdge(1, 2, 3.0)]
+
+    s = SimpleWeightedGraph([1, 1], [1, 1], [1, 2]; combine=+)
+    @test s.weights[1, 1] == 3
+
     s = SimpleWeightedDiGraph([1, 2, 1], [2, 1, 2], [1, 1, 1]; combine=+)
     @test s.weights[1, 2] == 1
     @test s.weights[2, 1] == 2
